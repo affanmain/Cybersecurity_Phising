@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #0b1120;
+    --bg-card: #111827;
+    --bg-opt-hover: #182236;
+    --border-card: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent: #38bdf8;
+    --correct-bg: rgba(16, 185, 129, 0.14);
+    --correct-border: #10b981;
+    --wrong-bg: rgba(244, 63, 94, 0.14);
+    --wrong-border: #f43f5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    line-height: 1.65;
+    padding: 50px 18px 86px;
+  }
+
+  .wrap { max-width: 800px; margin: 0 auto; }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h1 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: clamp(28px, 4.5vw, 40px);
+    letter-spacing: -0.8px;
+    margin: 10px 0 8px;
+    color: #fff;
+  }
+  .lede { color: var(--text-secondary); margin-bottom: 24px; font-size: 15.5px; }
+
+  /* Live Progress Meter */
+  .progress-wrap {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    border-radius: 999px;
+    transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .progress-label { font-size: 13px; font-weight: 600; color: #cbd5e1; white-space: nowrap; }
+
+  .q {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 16px;
+    padding: 24px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    animation: qFadeIn 0.4s ease backwards;
+  }
+  .q h3 { font-size: 16px; color: #f8fafc; margin-bottom: 16px; font-weight: 600; }
+  .q h3 .num { color: var(--accent); margin-right: 8px; font-weight: 700; }
+
+  .opt {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14.5px;
+    color: #cbd5e1;
+    border: 1px solid transparent;
+    margin-bottom: 6px;
+    transition: all 0.16s ease;
+  }
+  .opt:last-of-type { margin-bottom: 0; }
+  .opt:hover { background: var(--bg-opt-hover); transform: translateX(3px); }
+  .opt input { margin-top: 3px; accent-color: var(--accent); flex: none; cursor: pointer; }
+  .opt.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+    color: #d1fae5;
+  }
+  .opt.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+    color: #ffe4e6;
+    animation: optShake 0.28s ease;
+  }
+
+  .why {
+    display: none;
+    margin-top: 14px;
+    padding: 13px 16px;
+    background: #090e1a;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #cbd5e1;
+    animation: qFadeIn 0.25s ease;
+  }
+  .why.show { display: block; }
+
+  #score {
+    display: none;
+    background: linear-gradient(145deg, #111827, #17253b);
+    border: 1px solid #334155;
+    border-radius: 18px;
+    padding: 32px 28px;
+    text-align: center;
+    margin-bottom: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    animation: qFadeIn 0.35s ease;
+  }
+  #score .big {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -1px;
+  }
+  #score p { color: #cbd5e1; margin-top: 8px; font-size: 15px; }
+
+  .btnrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .btn {
+    padding: 14px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    border: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn.p { background: var(--accent); color: #082f49; }
+  .btn.p:hover { background: #7dd3fc; transform: translateY(-2px); }
+  .btn.g { border: 1px solid #334155; color: #cbd5e1; background: var(--bg-card); }
+  .btn.g:hover { background: var(--bg-opt-hover); color: #fff; }
+
+  @keyframes qFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes optShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">IT Club · Check your instincts</div>
+  <h1>Would you have clicked?</h1>
+  <p class="lede">Answer all 6 scenarios, then submit to review your score and reasoning.</p>
+
+  <div class="progress-wrap">
+    <span class="progress-label" id="progressText">0 / 6 answered</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div id="score">
+    <div class="big" id="scoreNum">0 / 6</div>
+    <p id="scoreMsg"></p>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn p" onclick="check()">Check my answers</button>
+    <a class="btn g" href="lesson.html">← Re-read the lesson</a>
+    <a class="btn g" href="index.html">Back to inbox</a>
+  </div>
+</div>
+
+<script>
+const QUIZ = [
+  {
+    q: 'An email claiming to be from "Google Support" warns your account will be deleted in 24 hours unless you verify. What is the strongest red flag?',
+    a: [
+      'The email contains a Google brand mark',
+      'A tight deadline paired with account deletion',
+      'It arrived during morning hours',
+      'It landed in the primary inbox'
+    ],
+    correct: 1,
+    why: 'Manufactured urgency pushes people to act quickly before checking the sender address or destination URL.'
+  },
+  {
+    q: 'Which URL points to an official Google sign-in host?',
+    a: [
+      'accounts.google.com.verify-login.xyz',
+      'google.com.accounts-verify.top',
+      'accounts.google.com',
+      'signin.google.security-check.info'
+    ],
+    correct: 2,
+    why: 'Only accounts.google.com has google.com as its root domain; the others append google.com inside a subdomain under a different domain.'
+  },
+  {
+    q: 'A message from a classmate\'s email asks you to sign in with your school account to view a video. What is the safest response?',
+    a: [
+      'Sign in quickly since the sender is familiar',
+      'Open the link on a mobile browser instead',
+      'Do not click the link; confirm with your classmate through another channel',
+      'Forward the message to classmates to ask'
+    ],
+    correct: 2,
+    why: 'Compromised accounts are frequently used to send lures to contacts. Confirming separately avoids walking into a hijacked session.'
+  },
+  {
+    q: 'True or false: a padlock icon (HTTPS) guarantees a webpage is legitimate.',
+    a: [
+      'True — HTTPS means the site is verified authentic',
+      'False — HTTPS only encrypts traffic between browser and server'
+    ],
+    correct: 1,
+    why: 'TLS certificates are widely available—including to attackers. Encryption protects the channel, not the honesty of the operator.'
+  },
+  {
+    q: 'You submitted your password on a suspicious sign-in page. What should happen first?',
+    a: [
+      'Wait a few days to monitor for unusual activity',
+      'Delete the lure email and close the tab',
+      'Change that password immediately everywhere it is reused and enable 2FA',
+      'Reply to the sender asking them to remove your details'
+    ],
+    correct: 2,
+    why: 'Attackers test stolen credentials rapidly. Changing passwords across shared accounts, signing out sessions, and enabling 2FA limits exposure.'
+  },
+  {
+    q: 'Which habit most limits the impact if one site suffers a credential leak?',
+    a: [
+      'Rotating the same password once a year',
+      'Using unique passwords per account plus 2-step verification',
+      'Using a long password across every account',
+      'Saving passwords inside email drafts'
+    ],
+    correct: 1,
+    why: 'Unique passwords prevent one breach from cascading across accounts, and 2FA adds a second barrier even if a password is exposed.'
+  }
+];
+
+const quizEl = document.getElementById('quiz');
+quizEl.innerHTML = QUIZ.map((item, i) => `
+  <div class="q" id="q${i}" style="animation-delay:${i * 0.05}s">
+    <h3><span class="num">Q${i + 1}.</span>${item.q}</h3>
+    ${item.a.map((opt, j) => `
+      <label class="opt" id="q${i}o${j}">
+        <input type="radio" name="q${i}" value="${j}" onchange="updateProgress()">
+        <span>${opt}</span>
+      </label>`).join('')}
+    <div class="why" id="why${i}"></div>
+  </div>`).join('');
+
+function updateProgress() {
+  let answered = 0;
+  QUIZ.forEach((_, i) => {
+    if (document.querySelector(`input[name="q${i}"]:checked`)) answered++;
+  });
+  document.getElementById('progressText').textContent = `${answered} / ${QUIZ.length} answered`;
+  document.getElementById('progressFill').style.width = `${(answered / QUIZ.length) * 100}%`;
+}
+
+function check() {
+  let score = 0;
+
+  QUIZ.forEach((item, i) => {
+    const chosen = document.querySelector(`input[name="q${i}"]:checked`);
+    const why = document.getElementById('why' + i);
+
+    item.a.forEach((_, j) => {
+      document.getElementById(`q${i}o${j}`).classList.remove('correct', 'wrong');
+    });
+
+    document.getElementById(`q${i}o${item.correct}`).classList.add('correct');
+
+    const isRight = chosen && Number(chosen.value) === item.correct;
+    if (isRight) {
+      score++;
+    } else if (chosen) {
+      document.getElementById(`q${i}o${chosen.value}`).classList.add('wrong');
+    }
+
+    why.textContent = (isRight ? '✅ ' : 'ℹ️ ') + item.why;
+    why.classList.add('show');
+  });
+
+  const box = document.getElementById('score');
+  box.style.display = 'block';
+  document.getElementById('scoreNum').textContent = `${score} / ${QUIZ.length}`;
+
+  const msgs = [
+    '0/6 — High exposure. Review the lesson sections and test each scenario again.',
+    '1/6 — Early stage. Focus on sender domains, link targets, and urgency cues.',
+    '2/6 — Partial coverage. Re-check subdomain structure and post-click response steps.',
+    '3/6 — Halfway there. Tightening up link inspection will boost your accuracy.',
+    '4/6 — Solid instincts. You caught most common phishing traps.',
+    '5/6 — Strong score. Careful verification across every prompt.',
+    '6/6 — Full marks. Clear grasp of phishing lures and defensive habits.'
+  ];
+  document.getElementById('scoreMsg').textContent = msgs[score];
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+</script>
+</body>
+</html>

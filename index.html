@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox (3) - alex.sharma@school.edu - Gmail</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #f6f8fc;
+    --bg-surface: #ffffff;
+    --bg-hover: #f2f6fc;
+    --bg-active-nav: #d3e3fd;
+    --bg-compose: #c2e7ff;
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --border-light: #eceff1;
+    --accent-blue: #0b57d0;
+    --shadow-hover: 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--bg-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #bdc1c6; }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 8px 16px 8px 12px;
+    flex: none;
+  }
+  .top-left { display: flex; align-items: center; gap: 4px; width: 238px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent;
+    display: grid; place-items: center; color: var(--text-secondary); cursor: pointer;
+    transition: background 0.15s cubic-bezier(0.4, 0, 0.2, 1), transform 0.1s ease;
+  }
+  .icon-btn:hover { background: rgba(60,64,67,0.08); color: var(--text-primary); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  .brand {
+    display: flex; align-items: center; gap: 10px; text-decoration: none;
+    font-family: 'Google Sans', sans-serif; font-size: 22px; color: var(--text-secondary);
+    letter-spacing: -0.5px; padding-left: 4px;
+  }
+  .gmail-logo { width: 28px; height: 22px; }
+
+  /* Search Bar */
+  .search-wrap { flex: 1; max-width: 720px; margin: 0 16px; }
+  .search {
+    height: 46px; background: #eaf1fb; border-radius: 24px;
+    display: flex; align-items: center; padding: 0 12px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .search:focus-within {
+    background: #ffffff;
+    box-shadow: 0 1px 1px 0 rgba(65,69,73,.3), 0 1px 3px 1px rgba(65,69,73,.15);
+  }
+  .search input {
+    flex: 1; border: 0; background: transparent; outline: none;
+    font-size: 16px; color: var(--text-primary); padding: 0 12px;
+    font-family: inherit;
+  }
+  .search input::placeholder { color: var(--text-secondary); }
+
+  .top-right { display: flex; align-items: center; gap: 6px; }
+  .status-pill {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    border-radius: 16px; border: 1px solid #dadce0; background: #fff;
+    font-size: 13px; font-weight: 500; color: var(--text-primary); margin-right: 4px;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .status-pill:hover { background: #f8f9fa; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #1e8e3e; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #1a73e8, #8ab4f8);
+    color: #fff; display: grid; place-items: center; font-weight: 500;
+    font-family: 'Google Sans', sans-serif; font-size: 15px; cursor: pointer;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px transparent;
+    transition: box-shadow 0.2s;
+  }
+  .avatar:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(26,115,232,0.25); }
+
+  /* Workspace */
+  .layout { display: flex; flex: 1; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar { width: 256px; flex: none; padding: 8px 12px 16px 8px; display: flex; flex-direction: column; }
+  .compose {
+    display: inline-flex; align-items: center; gap: 12px; height: 56px; width: fit-content;
+    padding: 0 24px 0 16px; margin: 0 0 16px 4px; border: 0; border-radius: 16px;
+    background: var(--bg-compose); color: #001d35;
+    font-family: 'Google Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: box-shadow 0.2s ease, background 0.2s ease, transform 0.1s ease;
+  }
+  .compose:hover {
+    box-shadow: 0 1px 3px 0 rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15);
+    background: #b3dffc;
+  }
+  .compose:active { transform: scale(0.98); }
+  .compose svg { width: 24px; height: 24px; fill: currentColor; }
+
+  .nav-list { display: flex; flex-direction: column; gap: 2px; }
+  .nav {
+    display: flex; align-items: center; gap: 16px; height: 32px; padding: 0 12px 0 20px;
+    border-radius: 16px; cursor: pointer; color: var(--text-primary);
+    font-size: 14px; transition: background 0.15s ease;
+  }
+  .nav:hover { background: rgba(60,64,67,0.08); }
+  .nav.active { background: var(--bg-active-nav); font-weight: 700; color: #001d35; }
+  .nav svg { width: 20px; height: 20px; fill: var(--text-secondary); flex: none; }
+  .nav.active svg { fill: #001d35; }
+  .nav .count { margin-left: auto; font-size: 12px; font-weight: 700; }
+
+  .side-divider { height: 1px; background: #e0e3e7; margin: 16px 12px; }
+  .side-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); padding: 4px 20px 8px; }
+  .demo-link {
+    display: flex; align-items: center; gap: 12px; padding: 8px 16px; margin: 2px 4px;
+    border-radius: 12px; text-decoration: none; font-size: 13.5px; font-weight: 500;
+    color: var(--accent-blue); background: rgba(11, 87, 208, 0.06);
+    transition: all 0.2s ease;
+  }
+  .demo-link:hover { background: rgba(11, 87, 208, 0.14); transform: translateX(3px); }
+
+  /* Main Inbox Container */
+  .inbox {
+    flex: 1; background: var(--bg-surface); border-radius: 16px;
+    margin: 0 16px 16px 0; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .toolbar {
+    display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px;
+    border-bottom: 1px solid var(--border-light); color: var(--text-secondary); flex: none;
+  }
+  .chk-wrap { display: flex; align-items: center; padding: 6px; border-radius: 4px; cursor: pointer; }
+  .chk-wrap:hover { background: rgba(60,64,67,0.08); }
+  .checkbox {
+    width: 16px; height: 16px; border: 2px solid #747775; border-radius: 2px;
+    display: grid; place-items: center; transition: all 0.15s;
+  }
+  .toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--border-light); flex: none; }
+  .tab {
+    width: 250px; height: 56px; display: flex; align-items: center; gap: 16px;
+    padding: 0 16px; cursor: pointer; position: relative; font-size: 14px;
+    font-weight: 500; color: var(--text-secondary); transition: background 0.15s;
+  }
+  .tab:hover { background: rgba(60,64,67,0.04); color: var(--text-primary); }
+  .tab.active { color: var(--accent-blue); }
+  .tab.active::after {
+    content: ''; position: absolute; bottom: 0; left: 16px; right: 16px;
+    height: 3px; background: var(--accent-blue); border-radius: 3px 3px 0 0;
+  }
+  .tab svg { width: 20px; height: 20px; fill: currentColor; }
+  .tab-badge {
+    font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 10px;
+    color: #fff; margin-left: auto;
+  }
+
+  /* Mail List */
+  .mail-scroll { flex: 1; overflow-y: auto; }
+  .row {
+    display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 16px;
+    border-bottom: 1px solid var(--border-light); text-decoration: none; color: inherit;
+    position: relative; background: #f2f6fc;
+    transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    animation: rowSlideIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .row.unread { background: #ffffff; }
+  .row.unread .sender, .row.unread .subject { font-weight: 700; color: var(--text-primary); }
+  .row:not(.unread) .sender, .row:not(.unread) .subject { font-weight: 400; color: var(--text-primary); }
+  .row:hover {
+    box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15);
+    z-index: 2;
+  }
+
+  .row-controls { display: flex; align-items: center; gap: 6px; flex: none; }
+  .star-btn {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    color: #c4c7c5; transition: background 0.15s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .star-btn:hover { background: rgba(60,64,67,0.08); }
+  .star-btn.starred { color: #f4b400; }
+  .star-btn:active { transform: scale(1.3); }
+
+  .sender { width: 185px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+  .preview { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .label-chip {
+    font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 4px;
+    background: #e8eaed; color: #3c4043; flex: none;
+  }
+  .label-chip.urgent { background: #fce8e6; color: #c5221f; }
+  .subject { white-space: nowrap; }
+  .snippet { color: var(--text-secondary); font-weight: 400; overflow: hidden; text-overflow: ellipsis; }
+
+  .time { width: 76px; flex: none; text-align: right; font-size: 12px; color: var(--text-secondary); }
+  .row.unread .time { font-weight: 700; color: var(--text-primary); }
+
+  /* Hover Quick Actions */
+  .hover-actions {
+    display: none; align-items: center; gap: 2px; background: inherit; padding-left: 8px;
+  }
+  .row:hover .time { display: none; }
+  .row:hover .hover-actions { display: flex; }
+  .act-icon {
+    width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--text-secondary); transition: background 0.15s;
+  }
+  .act-icon:hover { background: rgba(60,64,67,0.1); color: var(--text-primary); }
+  .act-icon svg { width: 18px; height: 18px; fill: currentColor; }
+
+  /* Right Mini Companion Rail */
+  .right-rail {
+    width: 56px; flex: none; display: flex; flex-direction: column; align-items: center;
+    padding-top: 12px; gap: 20px;
+  }
+  .rail-item {
+    width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .rail-item:hover { background: rgba(60,64,67,0.08); }
+  .rail-item img, .rail-item svg { width: 20px; height: 20px; }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed; bottom: 20px; left: 24px; background: #202124; color: #fff;
+    padding: 12px 20px; border-radius: 6px; font-size: 14px;
+    box-shadow: 0 3px 5px -1px rgba(0,0,0,.2), 0 6px 10px 0 rgba(0,0,0,.14);
+    transform: translateY(80px); opacity: 0; transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 100;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @keyframes rowSlideIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 900px) {
+    .sidebar, .right-rail, .status-pill { display: none; }
+    .inbox { margin: 0 8px 8px 8px; }
+    .tab { width: auto; flex: 1; }
+    .sender { width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-left">
+    <button class="icon-btn" title="Main menu" onclick="showToast('Sidebar toggled')">
+      <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    </button>
+    <a href="index.html" class="brand">
+      <svg class="gmail-logo" viewBox="0 0 52 40">
+        <path fill="#4285f4" d="M3.6 40h8.2V19.6L0 10.8v25.6C0 38.4 1.6 40 3.6 40z"/>
+        <path fill="#34a853" d="M40.2 40h8.2c2 0 3.6-1.6 3.6-3.6V10.8l-11.8 8.8V40z"/>
+        <path fill="#fbbc04" d="M40.2 5.4v14.2L52 10.8V6c0-4.4-5.1-7-8.6-4.3l-3.2 3.7z"/>
+        <path fill="#ea4335" d="M11.8 19.6V5.4L26 16 40.2 5.4v14.2L26 30.2 11.8 19.6z"/>
+        <path fill="#c5221f" d="M0 6v4.8l11.8 8.8V5.4L8.6 1.7C5.1-1 0 1.6 0 6z"/>
+      </svg>
+      <span>Gmail</span>
+    </a>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search">
+      <button class="icon-btn" style="width:36px;height:36px">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
+      <input type="text" id="searchInput" placeholder="Search mail" oninput="filterMails()">
+      <button class="icon-btn" style="width:36px;height:36px" title="Show search options">
+        <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="top-right">
+    <div class="status-pill" onclick="showToast('Status: Active')">
+      <span class="status-dot"></span> Active ▾
+    </div>
+    <button class="icon-btn" title="Support" onclick="location.href='lesson.html'">
+      <svg viewBox="0 0 24 24"><path d="M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z"/></svg>
+    </button>
+    <button class="icon-btn" title="Settings" onclick="showToast('Settings panel unavailable in simulation')">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+    </button>
+    <button class="icon-btn" title="Google apps">
+      <svg viewBox="0 0 24 24"><path d="M6 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 12c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0-6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4-8c0 1.1.9 2 2 2s2-.9 2-2-.9-2-2-2-2 .9-2 2zm-4 2c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/></svg>
+    </button>
+    <div class="avatar" title="Alex Sharma (alex.sharma@school.edu)">A</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <button class="compose" onclick="showToast('Compose disabled in phishing simulation')">
+      <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+      Compose
+    </button>
+
+    <div class="nav-list">
+      <div class="nav active" onclick="setFilter('all', this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg>
+        Inbox <span class="count" id="unreadCount">3</span>
+      </div>
+      <div class="nav" onclick="setFilter('starred', this)">
+        <svg viewBox="0 0 24 24"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>
+        Starred
+      </div>
+      <div class="nav" onclick="showToast('No snoozed messages')">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        Snoozed
+      </div>
+      <div class="nav" onclick="showToast('Sent folder is empty')">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        Sent
+      </div>
+      <div class="nav" onclick="showToast('No saved drafts')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        Drafts
+      </div>
+    </div>
+
+    <div class="side-divider"></div>
+    <div class="side-label">IT Club Training Lab</div>
+    <a href="lesson.html" class="demo-link">🛡️ Security Lesson</a>
+    <a href="quiz.html" class="demo-link">🧠 Phishing Quiz</a>
+  </aside>
+
+  <main class="inbox">
+    <div class="toolbar">
+      <div class="chk-wrap" onclick="showToast('All conversations selected')"><div class="checkbox"></div></div>
+      <button class="icon-btn" style="width:34px;height:34px" title="Refresh" onclick="refreshMail()">
+        <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <button class="icon-btn" style="width:34px;height:34px" title="More">
+        <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+      <div class="toolbar-right">
+        <span id="rangeText">1–7 of 7</span>
+        <button class="icon-btn" style="width:32px;height:32px" disabled>‹</button>
+        <button class="icon-btn" style="width:32px;height:32px" disabled>›</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" onclick="selectTab(this)">
+        <svg viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></svg>
+        Primary
+      </div>
+      <div class="tab" onclick="selectTab(this); showToast('Promotions tab is clean')">
+        <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+        Promotions
+        <span class="tab-badge" style="background:#188038">2 new</span>
+      </div>
+      <div class="tab" onclick="selectTab(this); showToast('Social tab is clean')">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        Social
+      </div>
+    </div>
+
+    <div class="mail-scroll" id="mailList"></div>
+  </main>
+
+  <aside class="right-rail">
+    <div class="rail-item" title="Calendar" onclick="showToast('Google Calendar')">
+      <svg viewBox="0 0 24 24" fill="#1a73e8"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM9 14H7v-2h2v2zm4 0h-2v-2h2v2zm4 0h-2v-2h2v2z"/></svg>
+    </div>
+    <div class="rail-item" title="Keep" onclick="showToast('Google Keep')">
+      <svg viewBox="0 0 24 24" fill="#fbbc04"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+    </div>
+    <div class="rail-item" title="Tasks" onclick="showToast('Google Tasks')">
+      <svg viewBox="0 0 24 24" fill="#1a73e8"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MAILS = [
+  {id:1, sender:'Google', addr:'no-reply@accounts.google.com', tag:'',
+   subject:'Security alert: new sign-in on Windows',
+   snippet:'We noticed a new sign-in to your Google Account on a Windows device. If this was you, no action is needed.',
+   time:'10:42 AM', unread:true, star:false},
+
+  {id:2, sender:'Priya Sharma', addr:'priya.sharma@school.edu', tag:'IT Club',
+   subject:'IT Club – meeting notes & demo slots',
+   snippet:'Hi all, attaching the notes from Tuesday. Remember the phishing awareness demo is next Friday!',
+   time:'9:15 AM', unread:true, star:true},
+
+  {id:3, sender:'Google', addr:'security-team@google-account-verify.xyz', tag:'Action Required',
+   subject:'⚠ Your Google Account storage is full',
+   snippet:'Your storage is 100% full. Verify your account within 24 hours or it will be suspended permanently.',
+   time:'8:03 AM', unread:true, star:false},
+
+  {id:4, sender:'Coursera', addr:'no-reply@coursera.org', tag:'',
+   subject:'Continue your course: Intro to Cybersecurity',
+   snippet:'You are 60% through the course. Pick up where you left off.',
+   time:'Yesterday', unread:false, star:false},
+
+  {id:5, sender:'Amazon.in', addr:'ship-confirm@amazon.in', tag:'',
+   subject:'Your order has been dispatched',
+   snippet:'Order #402-8891 has been dispatched and will arrive on Friday.',
+   time:'Yesterday', unread:false, star:false},
+
+  {id:6, sender:'Principal Office', addr:'principal@school.edu', tag:'School',
+   subject:'Annual Sports Day – volunteers needed',
+   snippet:'Dear students, we need 20 volunteers for the Annual Sports Day on the 24th.',
+   time:'Dec 10', unread:false, star:false},
+
+  {id:7, sender:'Netflix', addr:'billing@netflix-account-support.info', tag:'',
+   subject:'Your payment was declined – update now',
+   snippet:'We were unable to charge your card. Update your payment details within 12 hours to keep watching.',
+   time:'Dec 9', unread:false, star:false}
+];
+
+let currentFilter = 'all';
+
+function render(list) {
+  const container = document.getElementById('mailList');
+  container.innerHTML = list.map((m, idx) => `
+    <a class="row ${m.unread ? 'unread' : ''}" href="email.html?mail=${m.id}" style="animation-delay:${idx * 0.04}s">
+      <div class="row-controls" onclick="event.preventDefault(); event.stopPropagation();">
+        <div class="chk-wrap" onclick="showToast('Conversation selected')"><div class="checkbox"></div></div>
+        <div class="star-btn ${m.star ? 'starred' : ''}" onclick="toggleStar(${m.id})" title="${m.star ? 'Starred' : 'Not starred'}">
+          ${m.star ? '★' : '☆'}
+        </div>
+      </div>
+      <span class="sender">${m.sender}</span>
+      <div class="preview">
+        ${m.tag ? `<span class="label-chip ${m.tag === 'Action Required' ? 'urgent' : ''}">${m.tag}</span>` : ''}
+        <span class="subject">${m.subject}</span>
+        <span class="snippet">– ${m.snippet}</span>
+      </div>
+      <span class="time">${m.time}</span>
+      <div class="hover-actions" onclick="event.preventDefault(); event.stopPropagation();">
+        <div class="act-icon" title="Archive" onclick="showToast('Conversation archived')">
+          <svg viewBox="0 0 24 24"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>
+        </div>
+        <div class="act-icon" title="Delete" onclick="showToast('Moved to Trash')">
+          <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+        </div>
+        <div class="act-icon" title="Mark as read" onclick="toggleRead(${m.id})">
+          <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/></svg>
+        </div>
+      </div>
+    </a>
+  `).join('');
+
+  document.getElementById('rangeText').textContent = list.length ? `1–${list.length} of ${list.length}` : '0 of 0';
+  document.getElementById('unreadCount').textContent = MAILS.filter(m => m.unread).length;
+}
+
+function toggleStar(id) {
+  const m = MAILS.find(x => x.id === id);
+  if (m) { m.star = !m.star; filterMails(); }
+}
+
+function toggleRead(id) {
+  const m = MAILS.find(x => x.id === id);
+  if (m) {
+    m.unread = !m.unread;
+    showToast(m.unread ? 'Marked as unread' : 'Marked as read');
+    filterMails();
+  }
+}
+
+function setFilter(type, el) {
+  currentFilter = type;
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  filterMails();
+}
+
+function selectTab(el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function filterMails() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const filtered = MAILS.filter(m => {
+    const matchTab = currentFilter === 'all' || (currentFilter === 'starred' && m.star);
+    const matchQuery = !q || m.sender.toLowerCase().includes(q) || m.subject.toLowerCase().includes(q) || m.snippet.toLowerCase().includes(q);
+    return matchTab && matchQuery;
+  });
+  render(filtered);
+}
+
+function refreshMail() {
+  showToast('Checking for new messages...');
+  filterMails();
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+render(MAILS);
+</script>
+</body>
+</html>

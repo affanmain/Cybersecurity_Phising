@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gmail – Message</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #f6f8fc;
+    --bg-surface: #ffffff;
+    --text-primary: #202124;
+    --text-secondary: #5f6368;
+    --accent-blue: #0b57d0;
+    --border-light: #eceff1;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--bg-main);
+    padding-bottom: 54px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 20px;
+    background: var(--bg-main); position: sticky; top: 0; z-index: 10;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--text-secondary); text-decoration: none; border: 0; background: transparent;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+  }
+  .icon-btn:hover { background: rgba(60,64,67,0.08); color: var(--text-primary); }
+  .icon-btn:active { transform: scale(0.94); }
+  .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+  .brand {
+    display: flex; align-items: center; gap: 8px; font-family: 'Google Sans', sans-serif;
+    font-size: 20px; color: var(--text-secondary); text-decoration: none;
+  }
+
+  /* Main Reading Surface */
+  .workspace { max-width: 920px; margin: 4px auto 30px; padding: 0 16px; }
+  .card {
+    background: var(--bg-surface); border-radius: 16px;
+    box-shadow: 0 1px 2px 0 rgba(60,64,67,.15), 0 1px 3px 1px rgba(60,64,67,.08);
+    overflow: hidden;
+    animation: cardFadeUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Action Strip */
+  .mail-toolbar {
+    display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 16px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .divider-v { width: 1px; height: 20px; background: #dadce0; margin: 0 6px; }
+
+  .content-pad { padding: 24px 36px 36px; }
+
+  /* Subject Header */
+  .subject-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-left: 52px; flex-wrap: wrap; }
+  .subject { font-family: 'Google Sans', sans-serif; font-size: 22px; font-weight: 400; color: var(--text-primary); }
+  .inbox-pill {
+    font-size: 12px; background: #e8eaed; color: #3c4043; padding: 2px 8px;
+    border-radius: 4px; font-weight: 500;
+  }
+
+  /* Sender Meta */
+  .from { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 24px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-family: 'Google Sans', sans-serif; font-weight: 500; font-size: 17px; flex: none;
+  }
+  .sender-info { flex: 1; min-width: 0; }
+  .sender-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .from .name { font-weight: 700; font-size: 14.5px; color: var(--text-primary); }
+  .from .addr { font-size: 12.5px; color: var(--text-secondary); word-break: break-all; }
+  .to-row {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px;
+    color: var(--text-secondary); cursor: pointer; margin-top: 2px; padding: 2px 6px;
+    margin-left: -6px; border-radius: 4px;
+  }
+  .to-row:hover { background: #f1f3f4; }
+
+  .meta-right { display: flex; align-items: center; gap: 12px; color: var(--text-secondary); font-size: 12px; }
+
+  /* Expandable Security Header Box */
+  .header-details {
+    display: none; margin: 8px 0 18px 54px; padding: 14px 18px;
+    background: #fff; border: 1px solid #dadce0; border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(60,64,67,0.15); font-size: 12.5px; line-height: 1.8;
+  }
+  .header-details.open { display: block; animation: fadeIn 0.2s ease; }
+  .header-details table td:first-child { color: var(--text-secondary); width: 110px; text-align: right; padding-right: 12px; }
+
+  /* Email Body */
+  .body { padding-left: 54px; line-height: 1.65; font-size: 14.5px; color: #222; }
+  .body p { margin: 0 0 14px; }
+  .body code { background: #f1f3f4; padding: 2px 6px; border-radius: 4px; font-family: 'Roboto Mono', monospace; font-size: 12.5px; }
+
+  .cta {
+    display: inline-block; background: #1a73e8; color: #fff; text-decoration: none;
+    font-family: 'Google Sans', sans-serif; font-weight: 500; padding: 12px 28px;
+    border-radius: 6px; font-size: 14.5px; box-shadow: 0 1px 2px rgba(26,115,232,0.3);
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  }
+  .cta:hover { background: #1557b0; box-shadow: 0 2px 6px rgba(26,115,232,0.4); transform: translateY(-1px); }
+
+  /* Reply Buttons */
+  .reply-bar { padding-left: 54px; margin-top: 28px; display: flex; gap: 12px; }
+  .reply-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 20px;
+    border: 1px solid #747775; border-radius: 20px; background: transparent;
+    color: #444746; font-family: 'Google Sans', sans-serif; font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .reply-btn:hover { background: rgba(60,64,67,0.08); }
+
+  /* Demo Notes & Hints */
+  .note { margin-top: 26px; padding: 14px 18px; border-radius: 10px; font-size: 13.5px; line-height: 1.6; }
+  .note.ok { background: #e6f4ea; border-left: 4px solid #1e8e3e; color: #0d652d; }
+
+  details.hint {
+    margin-top: 24px; border: 1px solid #f6aea9; border-radius: 10px;
+    padding: 12px 18px; background: #fce8e6; transition: all 0.2s;
+  }
+  details.hint summary {
+    cursor: pointer; font-weight: 700; color: #c5221f; font-size: 13.5px;
+    outline: none; user-select: none;
+  }
+  details.hint ul { margin: 14px 0 6px 20px; font-size: 13.5px; line-height: 1.75; color: #3c4043; }
+  details.hint li { margin-bottom: 6px; }
+
+  /* Authentic Chrome Link Status Bar */
+  .urlbar {
+    position: fixed; bottom: 0; left: 0; background: #f1f3f4; color: #3c4043;
+    border-top: 1px solid #dadce0; border-right: 1px solid #dadce0;
+    border-top-right-radius: 6px; height: 26px; padding: 0 12px;
+    font-size: 12px; display: flex; align-items: center; gap: 8px;
+    max-width: 85vw; box-shadow: 0 -1px 4px rgba(0,0,0,0.06);
+    transform: translateY(100%); transition: transform 0.15s ease-out;
+    z-index: 50;
+  }
+  .urlbar.active { transform: translateY(0); }
+  .urlbar.danger { background: #fce8e6; color: #c5221f; border-color: #f6aea9; font-weight: 500; }
+  #urlText { font-family: 'Roboto Mono', monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  @keyframes cardFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  @media (max-width: 680px) {
+    .content-pad { padding: 18px; }
+    .subject-row, .body, .reply-bar, .header-details { padding-left: 0; margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="icon-btn" href="index.html" title="Back to Inbox">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </a>
+  <a href="index.html" class="brand">
+    <svg width="24" height="18" viewBox="0 0 52 40">
+      <path fill="#4285f4" d="M3.6 40h8.2V19.6L0 10.8v25.6C0 38.4 1.6 40 3.6 40z"/>
+      <path fill="#34a853" d="M40.2 40h8.2c2 0 3.6-1.6 3.6-3.6V10.8l-11.8 8.8V40z"/>
+      <path fill="#fbbc04" d="M40.2 5.4v14.2L52 10.8V6c0-4.4-5.1-7-8.6-4.3l-3.2 3.7z"/>
+      <path fill="#ea4335" d="M11.8 19.6V5.4L26 16 40.2 5.4v14.2L26 30.2 11.8 19.6z"/>
+      <path fill="#c5221f" d="M0 6v4.8l11.8 8.8V5.4L8.6 1.7C5.1-1 0 1.6 0 6z"/>
+    </svg>
+    <span>Gmail</span>
+  </a>
+</header>
+
+<div class="workspace">
+  <main class="card" id="app"></main>
+</div>
+
+<div class="urlbar" id="urlBar">
+  <span id="urlText"></span>
+</div>
+
+<script>
+const MAILS = {
+  1: {
+    subject:'Security alert: new sign-in on Windows',
+    name:'Google', addr:'no-reply@accounts.google.com', mailedBy:'accounts.google.com', signedBy:'accounts.google.com',
+    color:'#ea4335', initial:'G', time:'10:42 AM (2 hours ago)',
+    body:`
+      <div style="border:1px solid #dadce0;border-radius:8px;padding:28px;max-width:520px;margin-bottom:20px">
+        <div style="font-size:22px;font-weight:500;margin-bottom:16px">
+          <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span>
+        </div>
+        <h3 style="font-size:20px;font-weight:400;margin-bottom:16px">New sign-in on Windows</h3>
+        <p>We noticed a new sign-in to your Google Account on a Windows device. If this was you, you don't need to do anything. If not, we'll help you secure your account.</p>
+        <p style="font-size:13px;color:#5f6368"><b>Device:</b> Windows 11 · Chrome<br><b>Location:</b> Kolkata, India<br><b>Time:</b> Today, 10:42 AM IST</p>
+        <a href="#" onclick="return false" style="display:inline-block;margin-top:8px;background:#1a73e8;color:#fff;padding:10px 22px;border-radius:4px;text-decoration:none;font-size:13.5px;font-weight:500"
+           onmouseenter="showUrl('https://myaccount.google.com/notifications', false)" onmouseleave="clearUrl()">Check activity</a>
+      </div>
+      <div class="note ok">✅ <b>Genuine Email:</b> Sender is <code>@accounts.google.com</code>, signed by Google, and the link points directly to <code>myaccount.google.com</code>.</div>`
+  },
+  2: {
+    subject:'IT Club – meeting notes & demo slots',
+    name:'Priya Sharma', addr:'priya.sharma@school.edu', mailedBy:'school.edu', signedBy:'school.edu',
+    color:'#7b1fa2', initial:'P', time:'9:15 AM (3 hours ago)',
+    body:`
+      <p>Hi everyone,</p>
+      <p>Notes from Tuesday's meeting are attached. Key points:</p>
+      <p>1. The cybersecurity awareness demo is on Friday, 3rd period.<br>
+         2. Two more volunteers needed for the poster stall.<br>
+         3. Slide deck deadline: Wednesday night.</p>
+      <p>Please reply by Thursday so I can confirm numbers.</p>
+      <p>Thanks,<br>Priya</p>
+      <div class="note ok">✅ <b>Genuine Email:</b> Internal school domain match with normal context.</div>`
+  },
+  3: {
+    subject:'⚠ Your Google Account storage is full – action required',
+    name:'Google', addr:'security-team@google-account-verify.xyz', mailedBy:'google-account-verify.xyz', signedBy:'none',
+    color:'#1a73e8', initial:'G', time:'8:03 AM (4 hours ago)',
+    body:`
+      <div style="border:1px solid #dadce0;border-radius:8px;padding:30px;max-width:540px;margin:0 auto 20px">
+        <div style="text-align:center;margin-bottom:20px">
+          <span style="font-size:30px;font-weight:700;letter-spacing:-1px">
+            <span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span>
+          </span>
+        </div>
+        <h2 style="font-size:19px;font-weight:500;margin-bottom:14px;text-align:center">Your Google Account storage is full</h2>
+        <p>Hello,</p>
+        <p>You have used <b>15.0 GB of your 15 GB</b> cloud storage. Incoming emails, Google Drive uploads, and Photos backups have been paused.</p>
+        <p style="color:#d93025;font-weight:700;background:#fce8e6;padding:10px 14px;border-radius:6px">
+          ⚠ Your account will be permanently suspended in 24 hours unless you verify ownership.
+        </p>
+        <div style="text-align:center;margin:26px 0">
+          <a class="cta" href="login.html"
+             onmouseenter="showUrl('https://accounts.google.com.verify-session.xyz/login?auth=8f2a91c', true)"
+             onmouseleave="clearUrl()">Verify Account Now</a>
+        </div>
+        <p style="font-size:12px;color:#5f6368">
+          Or paste this URL into your browser:<br>
+          <span style="color:#1a73e8;word-break:break-all">https://accounts.google.com.verify-session.xyz/login?auth=8f2a91c</span>
+        </p>
+        <hr style="border:0;border-top:1px solid #eee;margin:18px 0">
+        <p style="font-size:11px;color:#80868b;text-align:center">
+          © 2026 Google LLC, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA
+        </p>
+      </div>
+
+      <details class="hint">
+        <summary>🔍 Reveal the red flags in this email (try spotting them first!)</summary>
+        <ul>
+          <li><b>Spoofed sender domain:</b> <code>google-account-verify.xyz</code> — not <code>google.com</code>.</li>
+          <li><b>Artificial urgency:</b> "Suspended in 24 hours" pressures you into panicking.</li>
+          <li><b>Generic greeting:</b> "Hello," instead of your actual name.</li>
+          <li><b>Deceptive subdomain link:</b> <code>accounts.google.com.verify-session.xyz</code> belongs to <code>verify-session.xyz</code>.</li>
+        </ul>
+      </details>`
+  },
+  4: {
+    subject:'Continue your course: Intro to Cybersecurity',
+    name:'Coursera', addr:'no-reply@coursera.org', mailedBy:'coursera.org', signedBy:'coursera.org',
+    color:'#0056d2', initial:'C', time:'Yesterday',
+    body:`
+      <p>Hi learner,</p>
+      <p>You are <b>60%</b> through <b>Introduction to Cybersecurity</b>. Your next lesson, <i>Social Engineering</i>, is ready.</p>
+      <p><a href="#" onclick="return false" onmouseenter="showUrl('https://www.coursera.org/learn/intro-cybersecurity', false)" onmouseleave="clearUrl()">Resume learning →</a></p>
+      <div class="note ok">✅ <b>Genuine Email:</b> Authentic domain (<code>coursera.org</code>) with no credential harvesting.</div>`
+  },
+  5: {
+    subject:'Your order has been dispatched',
+    name:'Amazon.in', addr:'ship-confirm@amazon.in', mailedBy:'amazon.in', signedBy:'amazon.in',
+    color:'#ff9900', initial:'A', time:'Yesterday',
+    body:`
+      <p>Hello,</p>
+      <p>Your order <b>#402-8891</b> has been dispatched and will arrive on <b>Friday</b>.</p>
+      <p>Track your package in <a href="#" onclick="return false" onmouseenter="showUrl('https://www.amazon.in/gp/css/order-history', false)" onmouseleave="clearUrl()">Your Orders</a>.</p>
+      <div class="note ok">✅ <b>Genuine Email:</b> Official <code>amazon.in</code> domain, informational only.</div>`
+  },
+  6: {
+    subject:'Annual Sports Day – volunteers needed',
+    name:'Principal Office', addr:'principal@school.edu', mailedBy:'school.edu', signedBy:'school.edu',
+    color:'#0b8043', initial:'P', time:'Dec 10',
+    body:`
+      <p>Dear students,</p>
+      <p>We need <b>20 volunteers</b> for the Annual Sports Day on the 24th. Duties include registration, water stations and scorekeeping.</p>
+      <p>Please sign up with your class teacher by Monday.</p>
+      <p>Regards,<br>Principal</p>
+      <div class="note ok">✅ <b>Genuine Email:</b> Normal school announcement.</div>`
+  },
+  7: {
+    subject:'Your payment was declined – update now',
+    name:'Netflix', addr:'billing@netflix-account-support.info', mailedBy:'netflix-account-support.info', signedBy:'none',
+    color:'#e50914', initial:'N', time:'Dec 9',
+    body:`
+      <div style="background:#141414;color:#fff;padding:28px;border-radius:8px;max-width:520px;margin:0 auto 20px">
+        <div style="font-size:28px;font-weight:800;color:#e50914;letter-spacing:-1px;margin-bottom:16px">NETFLIX</div>
+        <h3 style="font-size:19px;margin-bottom:12px">Your account is on hold</h3>
+        <p style="color:#d2d2d2">We were unable to process your latest payment. Update your billing method within <b>12 hours</b> to avoid permanent cancellation.</p>
+        <div style="margin:24px 0">
+          <a class="cta" style="background:#e50914" href="login.html"
+             onmouseenter="showUrl('https://netflix.com.billing-update.top/secure/payment', true)"
+             onmouseleave="clearUrl()">Update Payment Method</a>
+        </div>
+      </div>
+      <details class="hint">
+        <summary>🔍 Reveal the red flags</summary>
+        <ul>
+          <li><b>Fake domain:</b> <code>netflix-account-support.info</code> is not <code>netflix.com</code>.</li>
+          <li><b>12-hour panic timer.</b></li>
+          <li><b>Malicious destination:</b> Link redirects to <code>billing-update.top</code>.</li>
+        </ul>
+      </details>`
+  }
+};
+
+const id = new URLSearchParams(location.search).get('mail') || '1';
+const mail = MAILS[id];
+const app = document.getElementById('app');
+
+if (!mail) {
+  app.innerHTML = '<div class="content-pad"><p>Email not found. <a href="index.html">Back to inbox</a></p></div>';
+} else {
+  document.title = `${mail.subject} - alex.sharma@school.edu - Gmail`;
+  app.innerHTML = `
+    <div class="mail-toolbar">
+      <a class="icon-btn" href="index.html" title="Back to Inbox">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </a>
+      <button class="icon-btn" title="Report spam" onclick="location.href='lesson.html'">
+        <svg viewBox="0 0 24 24"><path d="M15.73 3H8.27L3 8.27v7.46L8.27 21h7.46L21 15.73V8.27L15.73 3zM12 17.3c-.72 0-1.3-.58-1.3-1.3 0-.72.58-1.3 1.3-1.3.72 0 1.3.58 1.3 1.3 0 .72-.58 1.3-1.3 1.3zm1-4.3h-2V7h2v6z"/></svg>
+      </button>
+      <a class="icon-btn" href="index.html" title="Delete">
+        <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+      </a>
+      <div class="divider-v"></div>
+      <a class="icon-btn" href="index.html" title="Mark as unread">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+      </a>
+    </div>
+
+    <div class="content-pad">
+      <div class="subject-row">
+        <h1 class="subject">${mail.subject}</h1>
+        <span class="inbox-pill">Inbox ×</span>
+      </div>
+
+      <div class="from">
+        <div class="avatar" style="background:${mail.color}">${mail.initial}</div>
+        <div class="sender-info">
+          <div class="sender-line">
+            <span class="name">${mail.name}</span>
+            <span class="addr">&lt;${mail.addr}&gt;</span>
+          </div>
+          <div class="to-row" onclick="toggleHeaders()" title="Show details">
+            to me ▾
+          </div>
+        </div>
+        <div class="meta-right">
+          <span>${mail.time}</span>
+          <button class="icon-btn" style="width:32px;height:32px" title="Not starred">☆</button>
+        </div>
+      </div>
+
+      <div class="header-details" id="headerBox">
+        <table>
+          <tr><td>from:</td><td><b>${mail.name}</b> &lt;${mail.addr}&gt;</td></tr>
+          <tr><td>to:</td><td>Alex Sharma &lt;alex.sharma@school.edu&gt;</td></tr>
+          <tr><td>date:</td><td>${mail.time}</td></tr>
+          <tr><td>mailed-by:</td><td>${mail.mailedBy}</td></tr>
+          <tr><td>signed-by:</td><td>${mail.signedBy}</td></tr>
+          <tr><td>security:</td><td>🔒 Standard encryption (TLS)</td></tr>
+        </table>
+      </div>
+
+      <div class="body">${mail.body}</div>
+
+      <div class="reply-bar">
+        <button class="reply-btn" onclick="location.href='index.html'">↩ Reply</button>
+        <button class="reply-btn" onclick="location.href='index.html'">↪ Forward</button>
+      </div>
+    </div>`;
+}
+
+function toggleHeaders() {
+  document.getElementById('headerBox').classList.toggle('open');
+}
+
+function showUrl(u, isDanger) {
+  const bar = document.getElementById('urlBar');
+  document.getElementById('urlText').textContent = u;
+  bar.classList.add('active');
+  if (isDanger) bar.classList.add('danger');
+  else bar.classList.remove('danger');
+}
+
+function clearUrl() {
+  document.getElementById('urlBar').classList.remove('active', 'danger');
+}
+</script>
+</body>
+</html>

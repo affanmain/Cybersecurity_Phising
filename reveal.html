@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential Capture Debrief - You Got Phished</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #120607;
+    --bg-panel: #220b0e;
+    --bg-panel-elevated: #2e1014;
+    --border-crimson: #5c1c24;
+    --text-primary: #fff5f5;
+    --text-muted: #e0b1b6;
+    --accent-red: #ff5252;
+    --accent-amber: #ffb74d;
+    --accent-green: #69f0ae;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at top center, #2d090d 0%, var(--bg-dark) 70%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 44px 18px 80px;
+    line-height: 1.65;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  .alert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 82, 82, 0.14);
+    border: 1px solid rgba(255, 82, 82, 0.45);
+    color: #ff8a80;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    animation: pulseAlert 2.4s infinite;
+  }
+
+  .hook { font-size: 56px; line-height: 1; margin-bottom: 10px; }
+  h1 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: clamp(30px, 5vw, 48px);
+    color: var(--accent-red);
+    letter-spacing: -0.8px;
+    margin-bottom: 12px;
+    animation: slideUpFade 0.4s ease;
+  }
+  .lede {
+    font-size: 17px;
+    color: var(--text-muted);
+    margin-bottom: 34px;
+    max-width: 720px;
+    animation: slideUpFade 0.5s ease;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-crimson);
+    border-radius: 16px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    animation: slideUpFade 0.55s ease backwards;
+  }
+  .panel h2 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #ff8a80;
+    margin-bottom: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stolen { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .stolen tr { transition: background 0.15s; }
+  .stolen tr:hover { background: rgba(255, 255, 255, 0.02); }
+  .stolen td { padding: 12px 6px; border-bottom: 1px solid #3d1419; vertical-align: top; }
+  .stolen tr:last-child td { border-bottom: 0; }
+  .stolen td:first-child { width: 170px; color: #c7959b; font-weight: 500; }
+  .stolen td:last-child {
+    font-family: 'Roboto Mono', monospace;
+    color: var(--accent-green);
+    word-break: break-all;
+  }
+  .captured-val { color: var(--accent-amber) !important; }
+  .mono-small {
+    font-size: 12.5px;
+    color: #b58489;
+    margin-top: 14px;
+    background: var(--bg-panel-elevated);
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+
+  .flag {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #3d1419;
+    font-size: 14.5px;
+    transition: transform 0.15s ease;
+  }
+  .flag:hover { transform: translateX(4px); }
+  .flag:last-child { border-bottom: 0; padding-bottom: 4px; }
+  .flag .n {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff5252, #d50000);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 2px 8px rgba(255, 82, 82, 0.35);
+  }
+  .flag b { color: #ffcdd2; }
+  .flag code {
+    background: rgba(255, 255, 255, 0.07);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 12.5px;
+    color: #ffebee;
+  }
+
+  .attack { list-style: none; }
+  .attack li {
+    padding: 11px 0 11px 30px;
+    position: relative;
+    font-size: 14.5px;
+    border-bottom: 1px solid #3d1419;
+    color: #f3d5d8;
+  }
+  .attack li:last-child { border-bottom: 0; }
+  .attack li::before {
+    content: '▸';
+    position: absolute;
+    left: 6px;
+    color: var(--accent-red);
+    font-weight: bold;
+  }
+
+  .btns { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 36px; }
+  .btn {
+    padding: 14px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: 'Google Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    transition: all 0.2s ease;
+  }
+  .btn.primary {
+    background: var(--accent-red);
+    color: #1c0507;
+    box-shadow: 0 4px 14px rgba(255, 82, 82, 0.35);
+  }
+  .btn.primary:hover { background: #ff8a80; transform: translateY(-2px); }
+  .btn.ghost {
+    border: 1px solid var(--border-crimson);
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .btn.ghost:hover { background: var(--bg-panel-elevated); color: #fff; }
+
+  @keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseAlert {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.25); }
+    50% { box-shadow: 0 0 0 8px rgba(255, 82, 82, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="alert-badge">● Simulated Credential Compromise</div>
+  <div class="hook">🎣</div>
+  <h1>You've just been phished.</h1>
+  <p class="lede">
+    The sign-in screen you submitted was <b>not Google</b>. It cloned the visual flow of an account prompt to harvest credentials while spoofing the domain.
+  </p>
+
+  <div class="panel">
+    <h2>
+      <span>What an attacker now has</span>
+      <span style="font-size:11px;color:var(--accent-green);letter-spacing:0.5px">LOCAL SESSION ONLY</span>
+    </h2>
+    <table class="stolen">
+      <tr><td>Email / phone</td><td id="capEmail" class="captured-val">—</td></tr>
+      <tr><td>Password</td><td id="capPass" class="captured-val">—</td></tr>
+      <tr><td>Phishing domain</td><td>accounts.google.com.verify-session.xyz</td></tr>
+      <tr><td>Client telemetry</td><td>User-Agent, screen size, and IP logged on live servers</td></tr>
+    </table>
+    <p class="mono-small">
+      Password characters are masked for safety in this training view. In a real attack, the form posts plaintext credentials straight to the attacker's backend. Nothing here left your browser.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>What you missed</h2>
+
+    <div class="flag"><span class="n">1</span>
+      <span><b>The sender address.</b> Display name showed "Google", while the actual address was <code>security-team@google-account-verify.xyz</code>. Real Google notifications come from <code>@google.com</code>.</span></div>
+
+    <div class="flag"><span class="n">2</span>
+      <span><b>Artificial urgency.</b> "Suspended in 24 hours" pressures you into acting before checking the address bar.</span></div>
+
+    <div class="flag"><span class="n">3</span>
+      <span><b>Subdomain deception.</b> <code>accounts.google.com.verify-session.xyz</code> is owned by <code>verify-session.xyz</code> — look at the domain immediately preceding the first single slash.</span></div>
+
+    <div class="flag"><span class="n">4</span>
+      <span><b>Padlock ≠ Trust.</b> The 🔒 badge only confirms TLS encryption between your browser and the server; attackers routinely obtain free HTTPS certificates.</span></div>
+
+    <div class="flag"><span class="n">5</span>
+      <span><b>Email password prompts.</b> Legitimate services do not ask you to enter passwords through urgent email links.</span></div>
+
+    <div class="flag"><span class="n">6</span>
+      <span><b>Generic greeting.</b> "Hello," instead of your account name or profile details.</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>What a real attacker does next</h2>
+    <ul class="attack">
+      <li>Tests the captured email and password across other platforms (credential stuffing).</li>
+      <li>Searches your inbox for recovery codes, financial statements, and private messages.</li>
+      <li>Sends follow-up phishing messages from your compromised account to contacts you know.</li>
+      <li>Resets passwords on linked accounts using your inbox as the recovery target.</li>
+    </ul>
+  </div>
+
+  <div class="btns">
+    <a class="btn primary" href="lesson.html">🛡️ Learn how to spot these</a>
+    <a class="btn ghost" href="index.html">← Back to inbox and try again</a>
+    <a class="btn ghost" href="quiz.html">🧠 Take the quiz</a>
+  </div>
+
+</div>
+
+<script>
+let email = '', pass = '';
+try {
+  email = sessionStorage.getItem('demo_email') || '';
+  pass = sessionStorage.getItem('demo_pass') || '';
+} catch (e) {}
+
+document.getElementById('capEmail').textContent = email || '(no email captured)';
+
+if (pass.length > 0) {
+  const masked = pass[0] + '•'.repeat(Math.max(pass.length - 1, 0));
+  document.getElementById('capPass').textContent = `${masked} (${pass.length} chars)`;
+} else {
+  document.getElementById('capPass').textContent = '(no password entered)';
+}
+</script>
+</body>
+</html>

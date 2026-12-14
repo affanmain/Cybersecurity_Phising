@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishing Lesson – How to Spot the Trap</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-slate: #0b1120;
+    --bg-card: #111827;
+    --bg-card-hover: #172033;
+    --border-slate: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --cyan: #38bdf8;
+    --cyan-glow: rgba(56, 189, 248, 0.22);
+    --emerald: #34d399;
+    --rose: #fb7185;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg-slate);
+    color: var(--text-primary);
+    line-height: 1.7;
+    padding: 0 18px 86px;
+    overflow-x: hidden;
+  }
+
+  /* Ambient Top Glow */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 780px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.14), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header, .wrap { position: relative; z-index: 1; }
+
+  header { max-width: 920px; margin: 0 auto; padding: 54px 0 34px; }
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+  h1 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: clamp(30px, 5vw, 46px);
+    letter-spacing: -1px;
+    margin: 10px 0 14px;
+    color: #fff;
+  }
+  .lede { font-size: 17px; color: var(--text-secondary); max-width: 680px; }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+  section { margin-bottom: 48px; animation: secFade 0.45s ease backwards; }
+  h2 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 21px;
+    color: #fff;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .bar {
+    width: 5px;
+    height: 22px;
+    background: linear-gradient(180deg, var(--cyan), #818cf8);
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-slate);
+    border-radius: 16px;
+    padding: 24px 26px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  .card p { margin-bottom: 12px; color: #cbd5e1; font-size: 14.5px; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .flag {
+    background: var(--bg-card);
+    border: 1px solid var(--border-slate);
+    border-left: 4px solid var(--rose);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .flag:hover {
+    transform: translateY(-3px);
+    background: var(--bg-card-hover);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+  }
+  .flag .ico { font-size: 20px; margin-bottom: 8px; display: block; }
+  .flag b { display: block; color: #f8fafc; margin-bottom: 6px; font-size: 14.5px; }
+  .flag span.t { font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; }
+  .flag code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #e2e8f0;
+  }
+
+  .tool input {
+    width: 100%;
+    height: 52px;
+    background: #090e1a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 0 16px;
+    color: #f8fafc;
+    font-size: 14.5px;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .tool input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px var(--cyan-glow);
+  }
+  .tool button {
+    margin-top: 12px;
+    background: var(--cyan);
+    color: #082f49;
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .tool button:hover { background: #7dd3fc; transform: translateY(-1px); }
+  .tool button:active { transform: scale(0.98); }
+
+  #out { margin-top: 18px; font-size: 14px; }
+  #out .line {
+    padding: 10px 0;
+    border-bottom: 1px dashed #243044;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    animation: secFade 0.25s ease;
+  }
+  #out .line:last-child { border-bottom: 0; }
+  #out .lbl { color: var(--text-secondary); min-width: 210px; font-weight: 500; }
+  #out code { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; word-break: break-all; }
+  .danger { color: var(--rose); font-weight: 700; }
+  .safe { color: var(--emerald); font-weight: 700; }
+  .hintline { margin-top: 14px; font-size: 13px; color: #64748b; }
+
+  .rules { list-style: none; counter-reset: r; }
+  .rules li {
+    counter-increment: r;
+    position: relative;
+    padding: 14px 0 14px 52px;
+    border-bottom: 1px solid #1e293b;
+    font-size: 14.5px;
+    color: #cbd5e1;
+  }
+  .rules li:last-child { border-bottom: 0; }
+  .rules li::before {
+    content: counter(r);
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 30px;
+    height: 30px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #082f49;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .rules b { color: #f8fafc; }
+
+  .btnrow { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 40px; }
+  .btn {
+    padding: 14px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    transition: all 0.2s ease;
+  }
+  .btn.p { background: var(--cyan); color: #082f49; }
+  .btn.p:hover { background: #7dd3fc; transform: translateY(-2px); }
+  .btn.g { border: 1px solid #334155; color: #cbd5e1; background: var(--bg-card); }
+  .btn.g:hover { background: var(--bg-card-hover); color: #fff; }
+
+  @keyframes secFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">IT Club · Security Awareness</div>
+  <h1>How phishing actually works</h1>
+  <p class="lede">
+    Phishing relies on social engineering rather than complex code exploits. Attackers craft plausible urgency and familiar branding to prompt hasty credential entry.
+  </p>
+</header>
+
+<div class="wrap">
+
+  <section>
+    <h2><span class="bar"></span>The 3 ingredients of every phishing email</h2>
+    <div class="card">
+      <p><b style="color:#fb7185">1. Authority</b> — impersonates a trusted entity such as Google, a bank, an instructor, or a colleague.</p>
+      <p><b style="color:#fb7185">2. Urgency</b> — sets a tight deadline or threat ("24 hours", "account suspended", "immediate action").</p>
+      <p><b style="color:#fb7185">3. Action</b> — directs you to a single link or form where credentials or sensitive data are requested.</p>
+      <p style="color:#34d399;margin-top:14px;font-weight:500">
+        Spotting authority + urgency + credential request together is your fastest signal to pause.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="bar"></span>8 red flags to check</h2>
+    <div class="grid">
+      <div class="flag"><span class="ico">📧</span><b>Sender domain mismatch</b>
+        <span class="t">Check the domain after <code>@</code>, not just the display name. <code>google-account-verify.xyz</code> is not <code>google.com</code>.</span></div>
+
+      <div class="flag"><span class="ico">⏰</span><b>Urgency and threats</b>
+        <span class="t">Short countdowns and account-deletion threats push you to click before inspecting details.</span></div>
+
+      <div class="flag"><span class="ico">🔗</span><b>Deceptive link targets</b>
+        <span class="t">Hover or inspect links before clicking; button labels can point to unrelated domains.</span></div>
+
+      <div class="flag"><span class="ico">🔒</span><b>Padlock myth</b>
+        <span class="t">HTTPS proves transport encryption, not brand ownership or trustworthiness.</span></div>
+
+      <div class="flag"><span class="ico">🔑</span><b>Unexpected login prompts</b>
+        <span class="t">Avoid signing into accounts through links inside urgent emails.</span></div>
+
+      <div class="flag"><span class="ico">👤</span><b>Generic greeting</b>
+        <span class="t">Broad greetings like "Hello" or "Account holder" often appear in mass lures.</span></div>
+
+      <div class="flag"><span class="ico">📎</span><b>Risky attachments</b>
+        <span class="t">Be cautious with unexpected archives, HTML forms, scripts, or unsolicited invoices.</span></div>
+
+      <div class="flag"><span class="ico">✍️</span><b>Visual &amp; copy slips</b>
+        <span class="t">Inconsistent logos, awkward phrasing, or mismatched formatting often betray spoofed templates.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="bar"></span>Interactive: read a URL like an analyst</h2>
+    <div class="card tool">
+      <input id="urlIn" placeholder="accounts.google.com.verify-session.xyz/login" spellcheck="false">
+      <button onclick="analyse()">Analyse this link</button>
+      <div id="out"></div>
+      <p class="hintline">
+        Inspect the hostname before the first single slash. Subdomains to the left can include any label—including brand names—while the registrable domain sits on the right.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="bar"></span>What to actually do</h2>
+    <div class="card">
+      <ol class="rules">
+        <li><b>Pause when rushed.</b> Urgency is designed to bypass careful verification.</li>
+        <li><b>Navigate directly.</b> Open a fresh tab and go to the official service URL or bookmark yourself.</li>
+        <li><b>Verify out-of-band.</b> Confirm unusual requests through a known contact channel, not links inside the message.</li>
+        <li><b>Enable 2-Step Verification (2FA).</b> App-based or hardware key 2FA blocks many replay attempts even if a password is leaked.</li>
+        <li><b>Use unique passwords.</b> Keep distinct passwords per service with a password manager.</li>
+        <li><b>Respond quickly if clicked.</b> Change passwords where reused, revoke active sessions, turn on 2FA, and alert IT/support.</li>
+        <li><b>Report phishing.</b> Use your mail client's report option so filters learn from the lure.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="btnrow">
+    <a class="btn p" href="quiz.html">🧠 Test yourself</a>
+    <a class="btn g" href="index.html">← Back to the inbox</a>
+  </div>
+
+</div>
+
+<script>
+function analyse() {
+  const raw = document.getElementById('urlIn').value.trim();
+  const out = document.getElementById('out');
+
+  if (!raw) {
+    out.innerHTML = '<p class="danger">Paste a URL or domain first.</p>';
+    return;
+  }
+
+  let u;
+  try {
+    u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : 'https://' + raw);
+  } catch (e) {
+    out.innerHTML = '<p class="danger">Unable to parse that input as a valid URL.</p>';
+    return;
+  }
+
+  const host = u.hostname.toLowerCase();
+  const parts = host.split('.');
+  const domain = parts.length >= 2 ? parts.slice(-2).join('.') : host;
+  const sub = parts.length > 2 ? parts.slice(0, -2).join('.') : '(none)';
+  const isGoogle = (domain === 'google.com');
+
+  out.innerHTML = `
+    <div class="line"><span class="lbl">Full hostname</span><code>${host}</code></div>
+    <div class="line"><span class="lbl">Subdomain labels</span><code>${sub}</code></div>
+    <div class="line"><span class="lbl">Root / registrable domain</span>
+      <code class="${isGoogle ? 'safe' : 'danger'}">${domain}</code></div>
+    <div class="line"><span class="lbl">Path &amp; query</span><code>${u.pathname}${u.search || ''}</code></div>
+    <div class="line"><span class="lbl">Assessment</span>
+      ${isGoogle
+        ? '<span class="safe">✅ Domain ends in google.com.</span>'
+        : `<span class="danger">🚨 Not google.com — domain ends in "${domain}".</span>`}
+    </div>`;
+}
+</script>
+</body>
+</html>
